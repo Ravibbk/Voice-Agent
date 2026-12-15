@@ -238,16 +238,24 @@ export async function POST(req: Request) {
         ? `\n[Current pending proposal_id on screen: ${pendingProposalId}]`
         : "";
 
-      const response = await ai.models.generateContent({
-        model,
-        contents: `${text}${contextHint}`,
-        config: {
-          systemInstruction: MUNIM_SYSTEM_INSTRUCTION,
-          tools: [{ functionDeclarations }],
-          temperature: 0.2,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      });
+      const abortCtrl = new AbortController();
+      const timeoutHandle = setTimeout(() => abortCtrl.abort(), 4500);
+      let response;
+      try {
+        response = await ai.models.generateContent({
+          model,
+          contents: `${text}${contextHint}`,
+          config: {
+            systemInstruction: MUNIM_SYSTEM_INSTRUCTION,
+            tools: [{ functionDeclarations }],
+            temperature: 0.2,
+            thinkingConfig: { thinkingBudget: 0 },
+            abortSignal: abortCtrl.signal,
+          },
+        });
+      } finally {
+        clearTimeout(timeoutHandle);
+      }
 
       const calls = response.functionCalls;
       if (calls && calls.length > 0) {

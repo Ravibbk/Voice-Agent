@@ -31,13 +31,6 @@ test.describe("Munim mobile & desktop UI smoke tests", () => {
     await expect(card).toContainText("₹150");
     await expect(card).toContainText("Udhaar");
 
-    const viewportWidth = page.viewportSize()?.width ?? 1280;
-    if (viewportWidth <= 400) {
-      await page.screenshot({ path: "docs/screenshots/mobile-voice-confirm.png", fullPage: true });
-    } else {
-      await page.screenshot({ path: "docs/screenshots/desktop-voice-confirm.png", fullPage: false });
-    }
-
     // 2. Confirm via explicit Haan tap
     await page.getByTestId("confirm-yes-btn").click();
     await expect(card).toBeHidden({ timeout: 10_000 });
@@ -70,11 +63,6 @@ test.describe("Munim mobile & desktop UI smoke tests", () => {
     await expect(
       page.getByTestId("customer-row").filter({ hasText: "Geeta Kirana Test" }).first()
     ).toBeVisible();
-
-    const viewportWidth = page.viewportSize()?.width ?? 1280;
-    if (viewportWidth <= 400) {
-      await page.screenshot({ path: "docs/screenshots/mobile-ledger.png", fullPage: true });
-    }
   });
 
   test("/eval page renders real evaluation table", async ({ page }) => {
