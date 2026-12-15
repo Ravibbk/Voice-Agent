@@ -1,0 +1,19 @@
+{
+  "name": "Munim — Hinglish Voice Ledger",
+  "short_name": "Munim",
+  "description": "Bolkar dukaan ka udhaar aur jama likhein — respectful Hinglish voice ledger for Indian shopkeepers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#B45309",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
+
