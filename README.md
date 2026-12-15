@@ -1,5 +1,5 @@
 # Munim — Bolkar Dukaan Ka Hisaab Likhein
-
+# Live link: https://munim-voice-ledger.onrender.com
 **Munim** (*मुनीम*) is a simple voice ledger made for small Indian shopkeepers—kirana stores, tea stalls, tailors, hostel canteens, and tuition teachers.
 
 Instead of stopping work, wiping their hands, opening an app, and typing English names and numbers, the shopkeeper just talks naturally while serving customers:
