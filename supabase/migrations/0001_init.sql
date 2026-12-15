@@ -191,3 +191,9 @@ create policy "conversation_events_own_shop_all" on public.conversation_events
     select 1 from public.shops s where s.id = conversation_events.shop_id and s.owner_user_id = auth.uid()
   ));
 
+-- Explicit schema & table grants for Supabase PostgREST roles
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+
+
