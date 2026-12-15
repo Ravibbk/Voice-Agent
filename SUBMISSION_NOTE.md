@@ -1,6 +1,6 @@
 # Submission Note: Munim (Voice Againt)
 
-- **Live Link (Try Without Login)**: `[https://munim-voice-ledger.onrender.com]`
+- **Live Link (Try Without Login)**: `[https://munim-voice-ledger.onrender.com]https://munim-voice-ledger.onrender.com`
 
 
 ### 1. Who is Munim for, and why did I build it this way?
