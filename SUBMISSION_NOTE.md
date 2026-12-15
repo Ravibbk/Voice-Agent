@@ -1,9 +1,7 @@
-# Submission Note — Munim (In My Own Words)
+# Submission Note: Munim (Voice Againt)
 
-- **Live Link (Try Without Login)**: `[TODO: me — paste your live https://...onrender.com URL here]`
-- **GitHub Repo**: https://github.com/Ravibbk/Voice-Agent
+- **Live Link (Try Without Login)**: `[https://munim-voice-ledger.onrender.com]`
 
-Here are my honest answers to the five assignment questions, written plainly in my own voice:
 
 ### 1. Who is Munim for, and why did I build it this way?
 Munim is for small Indian shopkeepers—like a local kirana uncle, a chai stall owner, or a tailor—who keep track of daily *udhaar* (credit) and cash payments on paper registers or in their head. When a customer buys biscuits or milk at the counter, the shopkeeper's hands are full and there is a line behind them. Stopping to unlock a phone, pick a keyboard, and type English names and amounts just doesn't happen in real life.
