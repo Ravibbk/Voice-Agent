@@ -17,6 +17,8 @@
     "eval": "npx tsx scripts/run-eval.ts"
   },
   "dependencies": {
+    "@fontsource/noto-sans-devanagari": "^5.3.2",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@google/genai": "latest",
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
@@ -42,4 +44,3 @@
     "vitest": "^3.0.7"
   }
 }
-
