@@ -25,6 +25,6 @@ A few real things broke along the way:
 First, I would add a proper offline queue using IndexedDB so if the shop's 4G drops mid-afternoon, confirmed entries still save locally with an idempotency key and sync automatically when internet comes back. Second, I would move the rate limiter to Upstash Redis and add a scheduled Postgres cleanup job for the 30-day transcript expiry. Third, I would add a simple push-to-talk button option alongside continuous mic listening after testing it inside 4–5 noisy real kirana shops.
 
 ### 5. What tools and AI systems did I use?
-- **Coding & engineering assistant**: Antigravity (Gemini) for planning, writing TypeScript/Next.js code, writing tests, and inspecting the rendered UI at 360px and desktop.
+- **Coding & engineering assistant**: Gemini for planning, writing TypeScript/Next.js code, writing tests, and inspecting the rendered UI at 360px and desktop.
 - **Voice & text AI**: Google Gemini Live API (`@google/genai`, `gemini-3.1-flash-live-preview` with `v1alpha` ephemeral tokens) for real-time audio, and `gemini-2.5-flash` for the text fallback.
 - **Core stack**: Next.js 16 (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Row Level Security), Render (Singapore Web Service), Vitest, and Playwright.
