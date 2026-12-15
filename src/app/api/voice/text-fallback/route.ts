@@ -245,6 +245,7 @@ export async function POST(req: Request) {
           systemInstruction: MUNIM_SYSTEM_INSTRUCTION,
           tools: [{ functionDeclarations }],
           temperature: 0.2,
+          thinkingConfig: { thinkingBudget: 0 },
         },
       });
 

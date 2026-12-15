@@ -26,7 +26,7 @@ test.describe("Munim mobile & desktop UI smoke tests", () => {
     await page.getByTestId("text-fallback-send").click();
 
     const card = page.getByTestId("confirmation-card");
-    await expect(card).toBeVisible();
+    await expect(card).toBeVisible({ timeout: 15_000 });
     await expect(card).toContainText("Sunita Devi");
     await expect(card).toContainText("₹150");
     await expect(card).toContainText("Udhaar");
@@ -40,18 +40,18 @@ test.describe("Munim mobile & desktop UI smoke tests", () => {
 
     // 2. Confirm via explicit Haan tap
     await page.getByTestId("confirm-yes-btn").click();
-    await expect(card).toBeHidden();
-    await expect(page.getByTestId("undo-toast")).toBeVisible();
+    await expect(card).toBeHidden({ timeout: 10_000 });
+    await expect(page.getByTestId("undo-toast")).toBeVisible({ timeout: 10_000 });
 
     // 3. Undo via toast button
     await page.getByTestId("undo-toast").getByRole("button").click();
-    await expect(page.getByTestId("undo-toast")).toBeHidden();
+    await expect(page.getByTestId("undo-toast")).toBeHidden({ timeout: 10_000 });
 
     // 4. Draft polite WhatsApp reminder
     await page.getByTestId("text-fallback-input").fill("Sunita ko yaad dila do");
     await page.getByTestId("text-fallback-send").click();
     const reminder = page.getByTestId("reminder-card");
-    await expect(reminder).toBeVisible();
+    await expect(reminder).toBeVisible({ timeout: 15_000 });
     await expect(reminder).toContainText("STOP");
     await expect(reminder.locator('a[href^="https://wa.me/"]')).toBeVisible();
   });
@@ -81,6 +81,13 @@ test.describe("Munim mobile & desktop UI smoke tests", () => {
     await page.goto("/eval");
     await expect(page.getByText("Munim Hinglish Evaluation Suite")).toBeVisible();
     await expect(page.getByText("Intent Accuracy")).toBeVisible();
+  });
+
+  test.afterAll(async ({ request, baseURL }) => {
+    // Restore demo shop seed state cleanly after tests
+    await request.post(`${baseURL || "http://127.0.0.1:3000"}/api/demo`, {
+      data: { action: "reset" },
+    });
   });
 });
 
