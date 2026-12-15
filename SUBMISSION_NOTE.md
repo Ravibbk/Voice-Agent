@@ -1,7 +1,7 @@
 # Submission Note — Munim (Voice Ledger for Shopkeepers)
 
 - **Live Link (Try Without Login)**: `[TODO: me — paste your live https://...onrender.com URL here]`
-- **GitHub Repo**: `[TODO: me — paste your GitHub repo URL here]`
+- **GitHub Repo**: https://github.com/Ravibbk/Voice-Agent
 
 ### 1. Who it is for and why I picked this use case
 Munim is built for small Indian shopkeepers—kirana stores, tea stalls, and tailors—who track daily credit (*udhaar*) and cash payments while their hands are busy packing goods or handling cash. Typing English names and numbers on a phone keyboard slows them down, while speaking mixed Hindi and English (*"Ramesh ne dedh sau ka saaman liya"*) is natural. Munim turns speech into a confirmed ledger entry, answers balance and daily summary questions, and drafts polite `wa.me` WhatsApp reminders that the owner sends manually.
