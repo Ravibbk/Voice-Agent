@@ -1,4 +1,4 @@
-import { GoogleGenAI, Modality, Type } from "@google/genai";
+import { EndSensitivity, GoogleGenAI, Modality, StartSensitivity, Type } from "@google/genai";
 import { NextResponse } from "next/server";
 import { resolveShopContext } from "@/lib/auth/shop-context";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
@@ -124,6 +124,15 @@ export async function POST(req: Request) {
             tools: [{ functionDeclarations }],
             inputAudioTranscription: {},
             outputAudioTranscription: {},
+            realtimeInputConfig: {
+              automaticActivityDetection: {
+                disabled: false,
+                startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
+                endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_LOW,
+                prefixPaddingMs: 250,
+                silenceDurationMs: 750,
+              },
+            },
             contextWindowCompression: {
               slidingWindow: {},
             },

@@ -93,6 +93,7 @@ export function MunimApp() {
   const [userTranscript, setUserTranscript] = useState("");
   const [assistantTranscript, setAssistantTranscript] = useState("");
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [lowConfidenceCount, setLowConfidenceCount] = useState(0);
   const [metrics, setMetrics] = useState<VoiceMetrics | null>(null);
 
   const [pendingProposal, setPendingProposal] = useState<PendingProposalState | null>(null);
@@ -118,6 +119,8 @@ export function MunimApp() {
   const providerRef = useRef<GeminiLiveProvider | null>(null);
   const sessionIdRef = useRef<string>("sess-init");
   const lastUserTranscriptRef = useRef<string>("");
+  const lastUserTranscriptAtMsRef = useRef<number>(0);
+  const proposalCreatedAtMsRef = useRef<number>(0);
 
   const fetchLedger = useCallback(async (): Promise<boolean> => {
     try {
@@ -165,18 +168,20 @@ export function MunimApp() {
     };
   }, [fetchLedger]);
 
-  // Background tab / screen lock cleanup
+  // Background tab / screen lock cleanup + cross-device sync on return
   useEffect(() => {
     function handleVisibility() {
       if (document.hidden && providerRef.current) {
         if (voiceState === "listening" || voiceState === "speaking" || voiceState === "thinking") {
           void providerRef.current.pause();
         }
+      } else if (!document.hidden) {
+        void fetchLedger();
       }
     }
     document.addEventListener("visibilitychange", handleVisibility);
     return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, [voiceState]);
+  }, [voiceState, fetchLedger]);
 
   // Proposal 60s expiry countdown
   useEffect(() => {
@@ -216,6 +221,7 @@ export function MunimApp() {
 
       if (toolName === "propose_entry" && data.ok && data.proposal) {
         const proposal = data.proposal as ProposalRecord;
+        proposalCreatedAtMsRef.current = Date.now();
         setPendingProposal({
           proposal,
           customerName: String(data.customerName ?? "Customer"),
@@ -290,11 +296,13 @@ export function MunimApp() {
         onTranscript: (ev) => {
           if (ev.role === "user") {
             setUserTranscript(ev.text);
-            if (ev.isFinal) {
-              lastUserTranscriptRef.current = ev.text;
-            }
+            lastUserTranscriptRef.current = ev.text;
+            lastUserTranscriptAtMsRef.current = ev.timestampMs;
           } else {
             setAssistantTranscript(ev.text);
+            if (/dobara bolenge|samajh nahi/i.test(ev.text)) {
+              setLowConfidenceCount((c) => c + 1);
+            }
           }
           if (ev.isFinal) {
             void fetch("/api/voice/events", {
@@ -309,6 +317,19 @@ export function MunimApp() {
           }
         },
         onToolCall: async (call) => {
+          // Fake-confirmation guard: model calls MUST use source="voice_transcript"
+          // and observed user inputTranscription recorded AFTER the proposal was created.
+          if (call.name === "confirm_entry") {
+            const observedAfterProposal =
+              lastUserTranscriptAtMsRef.current > proposalCreatedAtMsRef.current
+                ? lastUserTranscriptRef.current
+                : "";
+            return executeServerTool("confirm_entry", {
+              ...call.args,
+              source: "voice_transcript",
+              user_transcript: observedAfterProposal,
+            });
+          }
           return executeServerTool(call.name, call.args);
         },
         onError: (_code, message) => {
@@ -596,7 +617,10 @@ export function MunimApp() {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("ledger")}
+            onClick={() => {
+              setActiveTab("ledger");
+              void fetchLedger();
+            }}
             className={`rounded-xl py-2.5 text-base font-bold transition ${
               activeTab === "ledger"
                 ? "bg-[#1C1917] text-white shadow-sm"
@@ -746,6 +770,22 @@ export function MunimApp() {
                   aria-label="Dismiss"
                 >
                   <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+
+            {lowConfidenceCount >= 2 && (
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] p-3.5 text-sm font-semibold text-[#92400E]">
+                <span>Awaaz saaf nahi aa rahi? Tap karke aasani se likhein:</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLowConfidenceCount(0);
+                    setShowManual(true);
+                  }}
+                  className="shrink-0 rounded-xl bg-[#B45309] px-3 py-2 text-xs font-bold text-white"
+                >
+                  Tap to Enter
                 </button>
               </div>
             )}

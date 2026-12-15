@@ -1,6 +1,13 @@
 "use client";
 
-import { GoogleGenAI, Modality, type LiveServerMessage, type Session } from "@google/genai";
+import {
+  EndSensitivity,
+  GoogleGenAI,
+  Modality,
+  StartSensitivity,
+  type LiveServerMessage,
+  type Session,
+} from "@google/genai";
 import { arrayBufferToBase64, PcmAudioPlayer } from "./audio-player";
 import { MUNIM_SYSTEM_INSTRUCTION, MUNIM_TOOL_DECLARATIONS } from "./prompts";
 import type {
@@ -215,6 +222,15 @@ export class GeminiLiveProvider implements VoiceProvider {
         ],
         inputAudioTranscription: {},
         outputAudioTranscription: {},
+        realtimeInputConfig: {
+          automaticActivityDetection: {
+            disabled: false,
+            startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
+            endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_LOW,
+            prefixPaddingMs: 250,
+            silenceDurationMs: 750,
+          },
+        },
         contextWindowCompression: { slidingWindow: {} },
         sessionResumption: this.resumptionHandle ? { handle: this.resumptionHandle } : {},
       },

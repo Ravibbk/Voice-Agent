@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluateConfirmation } from "@/lib/domain/confirmation-guard";
+import { ConfirmEntryArgsSchema } from "@/lib/domain/schemas";
 
 describe("evaluateConfirmation (fake-confirmation guard)", () => {
   const future = new Date(Date.now() + 60_000).toISOString();
@@ -85,6 +86,13 @@ describe("evaluateConfirmation (fake-confirmation guard)", () => {
         expiresAtIso: future,
       })
     ).toMatchObject({ allowed: false, reason: "ambiguous_customer_command" });
+  });
+
+  it("defaults ConfirmEntryArgsSchema source to voice_transcript so omitted source cannot bypass guard", () => {
+    const parsed = ConfirmEntryArgsSchema.parse({
+      proposal_id: "00000000-0000-4000-8000-000000000001",
+    });
+    expect(parsed.source).toBe("voice_transcript");
   });
 });
 

@@ -1,65 +1,58 @@
-# Explain It To Me — Munim Codebase Walkthrough & Live Exercises
+# Explain It To Me — Plain Guide + 5 Live Exercises
 
-Plain-language tour of every file in Munim, plus 5 quick live-edit exercises for a screen share.
-
----
-
-## 1. File-by-File Map
-
-### Core Domain Logic (`src/lib/domain/`)
-- **`hinglish-numbers.ts`**: Pure TypeScript number parser. Normalizes Devanagari digits (`१५०` -> `150`), converts Hindi idioms (`dedh sau` -> 150, `dhai sau` -> 250, `sawa` -> +0.25, `saadhe` -> +0.5, `paune` -> -0.25), handles mid-sentence corrections (`"150 nahi 300"` -> 300), and returns integer `paise`.
-- **`customer-matcher.ts`**: Transliterates Devanagari names to phonetic Roman form, collapses spelling variants (`Rameshh` / `रमेश`), detects ambiguity when two customers share a first name (`Gali wala` vs `Dukaan wala`), and asks `"Naya customer hai? Jod doon?"` when missing.
-- **`confirmation-guard.ts`**: The fake-confirmation security gate. Rejects confirmations unless the user tapped `Haan` OR spoke a verified affirmative with zero negation words. Also enforces tap-only confirmation above `TAP_CONFIRM_THRESHOLD_INR` and 60-second proposal expiry.
-- **`schemas.ts`**: `zod` validation schemas for every tool and API route, plus UTC <-> IST (`Asia/Kolkata`) date boundary helpers.
-- **`safety.ts`**: Strips prompt-injection phrases from notes, redacts phone numbers in logs, refuses threatening WhatsApp reminders, and generates polite `wa.me` links with opt-out wording.
-
-### Database & Business Rules (`src/lib/db/` & `supabase/`)
-- **`supabase/migrations/0001_init.sql`**: Postgres schema for `shops`, `customers`, `entries`, `proposals`, `entry_events`, `conversation_events`, constraints, indexes, and strict `shop_id` Row Level Security (RLS) policies.
-- **`supabase/seed.sql`**: Demo Kirana shop seed data (two Rameshs, Sunita, Mohan, and `"Haan"` edge-case customer).
-- **`src/lib/db/store.ts`**: `LedgerStore` interface with `SupabaseLedgerStore` (Postgres) and `LocalEphemeralStore` (local dev preview only when Supabase env vars are missing).
-- **`src/lib/db/ledger-service.ts`**: Implements all 8 Munim tools (`proposeEntry`, `confirmEntry`, `cancelEntry`, `undoLastEntry`, `getBalance`, `listPending`, `dailySummary`, `draftReminder`) with duplicate-entry and overpayment warnings.
-- **`src/lib/auth/shop-context.ts`**: Resolves the signed-in user's shop via Supabase Auth cookies, or scopes Demo Mode to the isolated demo shop.
-
-### Voice Engine (`src/lib/voice/` & `public/worklets/`)
-- **`src/lib/voice/prompts.ts`** (+ **`PROMPTS/v1_munim_system_prompt.md`**): System prompt and 8 function declarations.
-- **`public/worklets/pcm-capture-processor.js`**: Browser `AudioWorklet` downsampling mic input to 16 kHz mono Int16 PCM off the main thread.
-- **`src/lib/voice/audio-player.ts`**: 24 kHz PCM jitter-buffered playback queue with immediate barge-in `interrupt()`.
-- **`src/lib/voice/gemini-live-provider.ts`**: Connects directly to Gemini Live API via `@google/genai` using ephemeral tokens, handles `GoAway` reconnection with `sessionResumption`, silence prompts (>8s), echo mute-while-speaking, and p50/p95 latency tracking.
-
-### API Routes (`src/app/api/`)
-- **`/api/health`**: Checks app liveness and Supabase Postgres connectivity.
-- **`/api/live-token`**: Rate-limited ephemeral token minter (`ai.authTokens.create` on `v1alpha`, `VOICE_KILL_SWITCH` support).
-- **`/api/tools/[tool]`**: Executes validated tools inside the user's server session.
-- **`/api/ledger`**, **`/api/customers/[id]`**, **`/api/demo`**, **`/api/privacy`**, **`/api/voice/text-fallback`**, **`/api/voice/events`**.
-
-### UI & Eval (`src/components/`, `src/app/eval/`)
-- **`src/components/MunimApp.tsx`**: Mobile-first 360px workspace (warm-up screen, centered mic button, confirmation card, WhatsApp card, ledger tab, undo toast, text/manual fallbacks).
-- **`src/app/eval/page.tsx`** & **`scripts/run-eval.ts`**: 44-case Hinglish eval runner generating `REPORT.md`.
+If you are walking someone through this repo on a call or screen share, here is what every piece does in plain words, followed by 5 quick edits you can make live.
 
 ---
 
-## 2. Five "Change This Live" Screen-Share Exercises
+## 1. Where Everything Lives
 
-1. **Add a new Hinglish number phrase (e.g., `"adhai sau"` -> 250 or `"chauthai"` -> 0.25)**
+- **Understanding Hinglish Numbers & Names (`src/lib/domain/`)**:
+  - `hinglish-numbers.ts` — Turns spoken phrases like `"dedh sau"`, `"paune teen sau"`, `"do hazaar paanch sau"`, `"१५०"`, or self-corrections like `"150 nahi 300"` into exact rupees and paise.
+  - `customer-matcher.ts` — Matches `"Rameshh"` or `"रमेश"` to `"Ramesh"`, asks `"Kaun se Ramesh — Gali wala ya Dukaan wala?"` when two customers share a name, and asks `"Naya customer hai? Jod doon?"` for new people.
+  - `confirmation-guard.ts` — Stops the AI from saving anything by itself. Checks that you either tapped `Haan` or actually said `"haan"` / `"theek hai"` *after* the proposal without saying `"nahi"`.
+  - `schemas.ts` & `safety.ts` — `zod` input validation, IST (`Asia/Kolkata`) day boundaries, prompt-injection stripping, phone redaction in logs, and polite `wa.me` WhatsApp reminder links with `"STOP"` opt-out.
+
+- **Saving to Postgres Safely (`src/lib/db/` & `supabase/`)**:
+  - `supabase/migrations/0001_init.sql` & `seed.sql` — Creates `shops`, `customers`, `entries`, `proposals`, `entry_events`, and `conversation_events` with Row Level Security (`shop_id`) so Shop A can never read Shop B.
+  - `ledger-service.ts` — Runs all 8 Munim actions (`proposeEntry`, `confirmEntry`, `cancelEntry`, `undoLastEntry`, `getBalance`, `listPending`, `dailySummary`, `draftReminder`), plus duplicate (2-min) and overpayment warnings.
+  - `store.ts` & `shop-context.ts` — Connects to Supabase Postgres (or local in-memory preview in dev when keys aren't set yet, with an honest banner).
+
+- **Voice & Audio (`src/lib/voice/` & `public/worklets/`)**:
+  - `prompts.ts` & `PROMPTS/v1_munim_system_prompt.md` — Munim-ji's personality and 8 tool definitions.
+  - `public/worklets/pcm-capture-processor.js` — Captures mic audio in a background thread and downsamples it to 16 kHz mono PCM.
+  - `audio-player.ts` — Plays 24 kHz PCM voice replies smoothly and stops instantly on barge-in.
+  - `gemini-live-provider.ts` — Connects to Gemini Live via ephemeral token, handles reconnects/`GoAway`, >8s silence, tab backgrounding, echo protection, and latency tracking.
+
+- **API Routes (`src/app/api/`)**:
+  - `/api/health`, `/api/live-token`, `/api/tools/[tool]`, `/api/ledger`, `/api/customers/[id]`, `/api/demo`, `/api/privacy`, `/api/voice/text-fallback`, `/api/voice/events`, `/api/eval`.
+
+- **UI & Evaluation (`src/components/` & `src/app/eval/`)**:
+  - `MunimApp.tsx` — The 360px mobile screen: warm-up screen, centered Mic button, confirmation card, WhatsApp card, Ledger tab, Undo toast, and text/manual fallbacks.
+  - `src/app/eval/page.tsx` & `scripts/run-eval.ts` — Runs the 44-utterance Hinglish evaluation and writes `REPORT.md`.
+
+---
+
+## 2. Five Quick "Change This Live" Screen-Share Exercises
+
+1. **Add a new Hinglish number phrase (e.g., `"chauthai sau"` -> 25 or `"adhai sau"` -> 250)**
    - Open `src/lib/domain/hinglish-numbers.ts`.
-   - Add `"adhai"` alongside `"dhai"` in `FRACTION_PREFIXES` and inside `evaluateNumberTokens`.
-   - Run `npm test` (`tests/unit/hinglish-numbers.test.ts`) to verify in 2 seconds.
+   - Add `"adhai"` next to `"dhai"` in `FRACTION_PREFIXES` and `evaluateNumberTokens`.
+   - Run `npm test` to prove it works in 2 seconds.
 
-2. **Change the read-back confirmation sentence**
-   - Open `src/lib/db/ledger-service.ts` (search for `spokenHint =` in `proposeEntry`).
-   - Change `` `${displayName}, ${amountLabel} ${typeLabel}, theek hai?` `` to `` `${displayName} ke naam ${amountLabel} ${typeLabel} likh doon?` ``.
-   - Test live in the text fallback input or voice session.
+2. **Change what Munim says when reading back an entry**
+   - Open `src/lib/db/ledger-service.ts` and find `let spokenHint =` inside `proposeEntry`.
+   - Change `` `${displayName}, ${amountLabel} ${typeLabel}, theek hai?` `` to `` `${displayName} ke khate mein ${amountLabel} ${typeLabel} likh doon?` ``.
+   - Type a test phrase in the app and see the updated read-back immediately.
 
-3. **Lower or raise the tap-required safety threshold (default ₹5,000)**
-   - Update `TAP_CONFIRM_THRESHOLD_INR=2000` in `.env.local` (or `render.yaml`) — or edit the default in `getTapThresholdPaise()` in `src/lib/db/ledger-service.ts`.
-   - Propose `₹2500` and watch the card enforce tap-only confirmation.
+3. **Change the high-amount tap-only limit (default ₹5,000)**
+   - Change `TAP_CONFIRM_THRESHOLD_INR=2000` in `.env.local` (or the default in `getTapThresholdPaise()` in `src/lib/db/ledger-service.ts`).
+   - Try proposing ₹2,500 and show the red *"Badi rakam: Haan button dabana zaroori hai"* guard.
 
-4. **Add a new affirmative phrase (e.g., `"bilkul sahi"`) to the confirmation guard**
+4. **Add a new confirmation word (like `"bilkul sahi"`)**
    - Open `src/lib/domain/confirmation-guard.ts`.
    - Add `"bilkul sahi"` to `AFFIRMATIVE_PHRASES`.
-   - Add a unit test in `tests/unit/confirmation-guard.test.ts` and run `npm test`.
+   - Add a quick assertion in `tests/unit/confirmation-guard.test.ts` and run `npm test`.
 
-5. **Customize the polite WhatsApp reminder wording**
+5. **Tweak the WhatsApp reminder message**
    - Open `src/lib/domain/safety.ts` -> `buildPoliteWhatsAppReminder`.
-   - Edit the template string while keeping the `"STOP"` opt-out suffix intact.
-
+   - Adjust the polite Hinglish wording while keeping the `"STOP"` opt-out line at the end.

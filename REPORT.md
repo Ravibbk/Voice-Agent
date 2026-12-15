@@ -1,6 +1,6 @@
 # Munim Evaluation Report
 
-> Generated automatically by `npm run eval` on 2026-12-15T08:58:21.128Z
+> Generated automatically by `npm run eval` on 2026-12-15T09:07:44.844Z
 
 ## 1. Text-Utterance Hinglish Eval (`src/lib/eval/eval-dataset.ts`)
 
@@ -9,7 +9,7 @@
 - **Intent Accuracy**: **79.5%**
 - **Amount Parsing Accuracy**: **100%**
 - **Customer Resolution Accuracy**: **100%**
-- **Average Parser+Resolver Latency**: **0.64 ms**
+- **Average Parser+Resolver Latency**: **0.5 ms**
 
 ## 2. Audio / Fake-Mic Browser Loop
 

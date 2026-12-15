@@ -17,7 +17,7 @@ export const ProposeEntryArgsSchema = z.object({
 
 export const ConfirmEntryArgsSchema = z.object({
   proposal_id: z.string().uuid(),
-  source: z.enum(["tap", "voice_transcript"]).default("tap"),
+  source: z.enum(["tap", "voice_transcript"]).default("voice_transcript"),
   user_transcript: z.string().trim().max(500).optional(),
 });
 
