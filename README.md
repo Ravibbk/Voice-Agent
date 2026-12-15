@@ -119,22 +119,10 @@ sequenceDiagram
 
 ---
 
-## Project Docs (All Written in Plain Language)
+## Project Docs
 
-- [DECISIONS.md](DECISIONS.md) — Why I picked this stack and what I intentionally skipped
-- [FAILURES.md](FAILURES.md) — Real bugs and issues I ran into and how I fixed them
-- [TRADEOFFS.md](TRADEOFFS.md) — Honest trade-offs I made for a 4–6 hour build
-- [SCALING.md](SCALING.md) — What changes for 1,000+ shops (plus note that load testing isn't done yet)
-- [REPORT.md](REPORT.md) — Real numbers from the 44-case Hinglish eval
 - [PROMPTS/v1_munim_system_prompt.md](PROMPTS/v1_munim_system_prompt.md) — System prompt and tool specs
-- [DEMO_SCRIPT.md](DEMO_SCRIPT.md) — 4-minute demo script with one deliberate failure & recovery
-- [REAL_USER_TEST.md](REAL_USER_TEST.md) — Template for recording what another real person did and said
-- [SUBMISSION_NOTE.md](SUBMISSION_NOTE.md) — The 5 assignment questions answered in my own words
-- [EXPLAIN_IT_TO_ME.md](EXPLAIN_IT_TO_ME.md) — Plain tour of every file + 5 live screen-share exercises
 
+- [SUBMISSION_NOTE.md](SUBMISSION_NOTE.md) — The 5 assignment questions answered in my own words
 ---
 
-## Safety & Honesty Note
-- *"Munim galti kar sakta hai. Har entry aap confirm karte hain."*
-- This app is a **record-keeping helper only** — it is not legal proof or financial advice.
-- Audio is **never saved**. Text transcripts are optional, toggleable in Settings, and auto-deleted after 30 days.
