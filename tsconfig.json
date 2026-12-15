@@ -38,6 +38,9 @@
   "exclude": [
     "node_modules",
     "playwright-report",
-    "test-results"
+    "test-results",
+    "tests",
+    "vitest.config.ts",
+    "playwright.config.ts"
   ]
 }
